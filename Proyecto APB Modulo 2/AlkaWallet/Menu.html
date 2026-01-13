@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alke Wallet - Dashboard</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      /* Estilos específicos para el dashboard */
+      .dashboard-header {
+        padding: 2rem 0;
+      }
+
+      .welcome-text {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+      }
+
+      .user-avatar {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: white;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+      }
+
+      .quick-action-card {
+        background: var(--card-bg-light);
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+      }
+
+      .quick-action-card:hover {
+        background: var(--card-bg);
+        border-color: var(--primary-color);
+        transform: translateY(-4px);
+      }
+
+      .quick-action-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(108, 99, 255, 0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+      }
+
+      .quick-action-info h4 {
+        margin: 0;
+        font-size: 1rem;
+        color: var(--text-primary);
+      }
+
+      .quick-action-info p {
+        margin: 0.25rem 0 0 0;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0;
+      }
+
+      .stat-card {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 1.5rem;
+        border-left: 4px solid;
+      }
+
+      .stat-card.income {
+        border-left-color: var(--success-color);
+      }
+
+      .stat-card.expense {
+        border-left-color: var(--danger-color);
+      }
+
+      .stat-card.transactions {
+        border-left-color: var(--primary-color);
+      }
+
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0.5rem 0;
+      }
+
+      .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .stat-change {
+        display: flex;
+        align-items: center;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+      }
+
+      .stat-change.positive {
+        color: var(--success-color);
+      }
+
+      .stat-change.negative {
+        color: var(--danger-color);
+      }
+
+      .recent-transactions {
+        background: var(--card-bg);
+        border-radius: 16px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+      }
+
+      .transaction-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem;
+        border-bottom: 1px solid var(--border-color);
+        transition: background-color 0.3s ease;
+      }
+
+      .transaction-item:last-child {
+        border-bottom: none;
+      }
+
+      .transaction-item:hover {
+        background: var(--card-bg-light);
+        border-radius: 8px;
+      }
+
+      .transaction-info {
+        display: flex;
+        align-items: center;
+      }
+
+      .transaction-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.2rem;
+      }
+
+      .transaction-icon.deposit {
+        background: rgba(76, 175, 80, 0.1);
+        color: var(--success-color);
+      }
+
+      .transaction-icon.withdrawal {
+        background: rgba(255, 82, 82, 0.1);
+        color: var(--danger-color);
+      }
+
+      .transaction-icon.transfer {
+        background: rgba(108, 99, 255, 0.1);
+        color: var(--primary-color);
+      }
+
+      .transaction-details h5 {
+        margin: 0;
+        font-size: 1rem;
+        color: var(--text-primary);
+      }
+
+      .transaction-details p {
+        margin: 0.25rem 0 0 0;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+      }
+
+      .transaction-amount {
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+
+      .transaction-amount.positive {
+        color: var(--success-color);
+      }
+
+      .transaction-amount.negative {
+        color: var(--danger-color);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="menu.html"> <i class="fas fa-wallet me-2"></i>Alke Wallet </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link active" href="menu.html">
+                <i class="fas fa-home me-1"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="deposit.html">
+                <i class="fas fa-arrow-down me-1"></i> Depositar
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="sendmoney.html">
+                <i class="fas fa-paper-plane me-1"></i> Transferir
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="transactions.html">
+                <i class="fas fa-history me-1"></i> Historial
+              </a>
+            </li>
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                href="#"
+                id="userDropdown"
+                role="button"
+                data-bs-toggle="dropdown"
+              >
+                <i class="fas fa-user-circle me-1"></i> Mi Cuenta
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="#"
+                    ><i class="fas fa-cog me-2"></i> Configuración</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="#"
+                    ><i class="fas fa-shield-alt me-2"></i> Seguridad</a
+                  >
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <a class="dropdown-item text-danger" href="#" id="logout"
+                    ><i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesión</a
+                  >
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Dashboard -->
+    <div class="container">
+      <!-- Encabezado -->
+      <div class="dashboard-header fade-in">
+        <div class="row align-items-center">
+          <div class="col-md-6">
+            <h1 class="display-6 fw-bold mb-2">
+              Bienvenido de vuelta, <span class="gradient-text" id="userName">Usuario</span>
+            </h1>
+            <p class="welcome-text">Aquí está el resumen de tu actividad financiera</p>
+          </div>
+          <div class="col-md-6 text-end">
+            <div class="d-inline-flex align-items-center">
+              <div class="me-3">
+                <p class="mb-0 text-end" style="color: var(--text-secondary)">Saldo disponible</p>
+                <h2 class="fw-bold gradient-text mb-0" id="currentBalance">$0.00</h2>
+              </div>
+              <div class="user-avatar">
+                <span id="avatarInitials">U</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estadísticas rápidas -->
+      <div class="stats-grid fade-in">
+        <div class="stat-card income slide-in" style="animation-delay: 0.1s">
+          <div class="stat-label">Ingresos Totales</div>
+          <div class="stat-value text-success" id="totalIncome">$0.00</div>
+          <div class="stat-change positive">
+            <i class="fas fa-arrow-up me-1"></i>
+            <span>+12.5% este mes</span>
+          </div>
+        </div>
+
+        <div class="stat-card expense slide-in" style="animation-delay: 0.2s">
+          <div class="stat-label">Gastos Totales</div>
+          <div class="stat-value text-danger" id="totalExpenses">$0.00</div>
+          <div class="stat-change negative">
+            <i class="fas fa-arrow-down me-1"></i>
+            <span>-5.2% este mes</span>
+          </div>
+        </div>
+
+        <div class="stat-card transactions slide-in" style="animation-delay: 0.3s">
+          <div class="stat-label">Transacciones</div>
+          <div class="stat-value" id="totalTransactions">0</div>
+          <div class="stat-change positive">
+            <i class="fas fa-chart-line me-1"></i>
+            <span>+8 este mes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="quick-actions fade-in">
+        <div class="quick-action-card" onclick="window.location.href='deposit.html'">
+          <div class="quick-action-icon">
+            <i class="fas fa-arrow-down"></i>
+          </div>
+          <div class="quick-action-info">
+            <h4>Depositar Dinero</h4>
+            <p>Agrega fondos a tu cuenta</p>
+          </div>
+        </div>
+
+        <div class="quick-action-card" onclick="window.location.href='sendmoney.html'">
+          <div class="quick-action-icon">
+            <i class="fas fa-paper-plane"></i>
+          </div>
+          <div class="quick-action-info">
+            <h4>Transferir</h4>
+            <p>Envía dinero a otros</p>
+          </div>
+        </div>
+
+        <div class="quick-action-card" onclick="window.location.href='transactions.html'">
+          <div class="quick-action-icon">
+            <i class="fas fa-history"></i>
+          </div>
+          <div class="quick-action-info">
+            <h4>Historial</h4>
+            <p>Ver todas las transacciones</p>
+          </div>
+        </div>
+
+        <div class="quick-action-card" data-bs-toggle="modal" data-bs-target="#withdrawModal">
+          <div class="quick-action-icon">
+            <i class="fas fa-arrow-up"></i>
+          </div>
+          <div class="quick-action-info">
+            <h4>Retirar</h4>
+            <p>Retira fondos de tu cuenta</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Últimas transacciones -->
+      <div class="recent-transactions fade-in" style="animation-delay: 0.4s">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3 class="mb-0">Últimas Transacciones</h3>
+          <a href="transactions.html" class="btn btn-outline-primary btn-sm">Ver todas</a>
+        </div>
+
+        <div id="recentTransactionsList">
+          <!-- Las transacciones se cargarán aquí -->
+        </div>
+
+        <div id="noTransactions" class="text-center py-5">
+          <div class="mb-3">
+            <i class="fas fa-exchange-alt fa-3x" style="color: var(--text-secondary)"></i>
+          </div>
+          <h5 class="mb-2">No hay transacciones recientes</h5>
+          <p class="text-muted mb-0">Realiza tu primera transacción</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal para retiro -->
+    <div class="modal fade" id="withdrawModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Retirar Fondos</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="withdrawForm">
+              <div class="mb-4">
+                <label for="withdrawAmount" class="form-label">Monto a retirar</label>
+                <div class="input-group">
+                  <span class="input-group-text">$</span>
+                  <input
+                    type="number"
+                    class="form-control"
+                    id="withdrawAmount"
+                    min="1"
+                    step="0.01"
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+                <div class="form-text">
+                  Máximo disponible: <span id="maxWithdraw" class="fw-bold">$0.00</span>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label">Método de retiro</label>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <div class="form-check-card">
+                      <input
+                        class="form-check-input"
+                        type="radio"
+                        name="withdrawMethod"
+                        id="methodBank"
+                        value="bank"
+                        checked
+                      />
+                      <label class="form-check-label" for="methodBank">
+                        <i class="fas fa-university me-2"></i>
+                        <div>
+                          <div class="fw-bold">Transferencia</div>
+                          <small class="text-muted">1-2 días hábiles</small>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="form-check-card">
+                      <input
+                        class="form-check-input"
+                        type="radio"
+                        name="withdrawMethod"
+                        id="methodCash"
+                        value="cash"
+                      />
+                      <label class="form-check-label" for="methodCash">
+                        <i class="fas fa-money-bill-wave me-2"></i>
+                        <div>
+                          <div class="fw-bold">Efectivo</div>
+                          <small class="text-muted">Inmediato</small>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg">
+                  <i class="fas fa-check me-2"></i>Confirmar Retiro
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6">
+            <h5 class="mb-3"><i class="fas fa-wallet me-2"></i>Alke Wallet</h5>
+            <p class="text-muted" style="font-size: 0.875rem">
+              Tu billetera digital segura y confiable para gestionar todos tus activos financieros.
+            </p>
+          </div>
+          <div class="col-md-6 text-end">
+            <p class="text-muted mb-0" style="font-size: 0.875rem">
+              © 2023 Alke Wallet. Todos los derechos reservados.<br />
+              <small>Versión 1.0.0</small>
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/jquery.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script>
+      $(document).ready(function () {
+        // Verificar si hay usuario logueado
+        if (!localStorage.getItem('user')) {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        const user = JSON.parse(localStorage.getItem('user'));
+
+        // Configurar avatar y nombre
+        $('#userName').text(user.name || user.email.split('@')[0]);
+        $('#avatarInitials').text(
+          user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()
+        );
+
+        // Calcular estadísticas
+        updateDashboard(user);
+
+        // Configurar logout
+        $('#logout').click(function (e) {
+          e.preventDefault();
+          if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+            window.location.href = 'login.html';
+          }
+        });
+
+        // Configurar retiro
+        $('#withdrawForm').submit(function (e) {
+          e.preventDefault();
+          const amount = parseFloat($('#withdrawAmount').val());
+          const method = $('input[name="withdrawMethod"]:checked').val();
+
+          if (!amount || amount <= 0) {
+            alert('Ingresa un monto válido');
+            return;
+          }
+
+          if (amount > user.balance) {
+            alert('Saldo insuficiente');
+            return;
+          }
+
+          // Actualizar saldo
+          user.balance -= amount;
+
+          // Registrar transacción
+          const transaction = {
+            id: Date.now(),
+            date: new Date().toLocaleString(),
+            description: `Retiro por ${method === 'bank' ? 'transferencia bancaria' : 'efectivo'}`,
+            type: 'Retiro',
+            amount: -amount,
+            balanceAfter: user.balance,
+          };
+
+          user.transactions.unshift(transaction);
+          localStorage.setItem('user', JSON.stringify(user));
+
+          // Actualizar dashboard
+          updateDashboard(user);
+
+          // Mostrar mensaje
+          alert(`Retiro exitoso de $${amount.toFixed(2)}`);
+
+          // Cerrar modal
+          $('#withdrawModal').modal('hide');
+          $('#withdrawForm')[0].reset();
+        });
+
+        function updateDashboard(userData) {
+          // Actualizar saldo
+          $('#currentBalance').text(`$${userData.balance.toFixed(2)}`);
+          $('#maxWithdraw').text(`$${userData.balance.toFixed(2)}`);
+
+          // Calcular estadísticas
+          let totalIncome = 0;
+          let totalExpenses = 0;
+          const recentTransactions = userData.transactions.slice(0, 5);
+
+          userData.transactions.forEach((transaction) => {
+            if (transaction.amount > 0) {
+              totalIncome += transaction.amount;
+            } else {
+              totalExpenses += Math.abs(transaction.amount);
+            }
+          });
+
+          $('#totalIncome').text(`$${totalIncome.toFixed(2)}`);
+          $('#totalExpenses').text(`$${totalExpenses.toFixed(2)}`);
+          $('#totalTransactions').text(userData.transactions.length);
+
+          // Mostrar transacciones recientes
+          displayRecentTransactions(recentTransactions);
+        }
+
+        function displayRecentTransactions(transactions) {
+          const container = $('#recentTransactionsList');
+          const noTransactions = $('#noTransactions');
+
+          if (transactions.length === 0) {
+            container.hide();
+            noTransactions.show();
+            return;
+          }
+
+          noTransactions.hide();
+          container.empty().show();
+
+          transactions.forEach((transaction) => {
+            const isDeposit = transaction.amount > 0;
+            const amountClass = isDeposit ? 'positive' : 'negative';
+            const amountSign = isDeposit ? '+' : '-';
+            const iconClass = isDeposit
+              ? 'deposit'
+              : transaction.type === 'Envío'
+              ? 'transfer'
+              : 'withdrawal';
+            const icon = isDeposit
+              ? 'fa-arrow-down'
+              : transaction.type === 'Envío'
+              ? 'fa-paper-plane'
+              : 'fa-arrow-up';
+
+            container.append(`
+                        <div class="transaction-item">
+                            <div class="transaction-info">
+                                <div class="transaction-icon ${iconClass}">
+                                    <i class="fas ${icon}"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h5>${transaction.description}</h5>
+                                    <p>${transaction.date}</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount ${amountClass}">
+                                ${amountSign}$${Math.abs(transaction.amount).toFixed(2)}
+                            </div>
+                        </div>
+                    `);
+          });
+        }
+
+        // Estilo para las tarjetas de método de pago
+        $('.form-check-card').click(function () {
+          $('.form-check-card').removeClass('active');
+          $(this).addClass('active');
+          $(this).find('input[type="radio"]').prop('checked', true);
+        });
+      });
+    </script>
+  </body>
+</html>
